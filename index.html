@@ -1,0 +1,2556 @@
+<!doctype html>
+<html lang="pt-BR" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="shortcut icon" href="deliciasdacs - Copia.ico" type="image/x-icon">
+  <title>Delícias da Casa - Cardápio Digital</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+  <script src="/_sdk/element_sdk.js"></script>
+  <style>
+    body {
+      box-sizing: border-box;
+    }
+    
+    * {
+      font-family: 'Poppins', sans-serif;
+    }
+    
+    :root {
+      --primary: #800000;
+      --primary-light: #a00000;
+      --primary-dark: #600000;
+    }
+    
+    /* Custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f1f1;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: var(--primary);
+      border-radius: 3px;
+    }
+    
+    /* Animations */
+    @keyframes float {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      50% { transform: translateY(-10px) rotate(5deg); }
+    }
+    
+    @keyframes floatReverse {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      50% { transform: translateY(10px) rotate(-5deg); }
+    }
+    
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+    }
+    
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    
+    .animate-float {
+      animation: float 3s ease-in-out infinite;
+    }
+    
+    .animate-float-reverse {
+      animation: floatReverse 3s ease-in-out infinite;
+    }
+    
+    .animate-pulse-slow {
+      animation: pulse 2s ease-in-out infinite;
+    }
+    
+    .animate-slide-in {
+      animation: slideIn 0.5s ease-out forwards;
+    }
+    
+    .animate-fade-in {
+      animation: fadeIn 0.3s ease-out forwards;
+    }
+    
+    /* Floating emojis */
+    .floating-emoji {
+      position: fixed;
+      font-size: 2rem;
+      opacity: 0.15;
+      pointer-events: none;
+      z-index: 0;
+    }
+    
+    /* Card hover effects */
+    .product-card {
+      transition: all 0.3s ease;
+    }
+    .product-card:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 20px 40px rgba(128, 0, 0, 0.15);
+    }
+    
+    /* Category circle hover */
+    .category-circle {
+      transition: all 0.3s ease;
+    }
+    .category-circle:hover {
+      transform: scale(1.1);
+    }
+    .category-circle:hover img {
+      transform: scale(1.15);
+    }
+    
+    /* Sidebar */
+    .sidebar {
+      transition: transform 0.3s ease;
+    }
+    .sidebar.closed {
+      transform: translateX(-100%);
+    }
+    
+    /* Modal */
+    .modal-overlay {
+      transition: opacity 0.3s ease;
+    }
+    .modal-content {
+      transition: transform 0.3s ease, opacity 0.3s ease;
+    }
+    
+    /* Search bar */
+    .search-bar {
+      transition: all 0.3s ease;
+    }
+    .search-bar:focus-within {
+      box-shadow: 0 4px 15px rgba(128, 0, 0, 0.2);
+    }
+    
+    /* Quantity buttons */
+    .qty-btn {
+      transition: all 0.2s ease;
+    }
+    .qty-btn:hover {
+      transform: scale(1.1);
+    }
+    .qty-btn:active {
+      transform: scale(0.95);
+    }
+    
+    /* Badge animation */
+    .cart-badge {
+      transition: transform 0.2s ease;
+    }
+    .cart-badge.bump {
+      animation: pulse 0.3s ease;
+    }
+    
+    /* Promo card */
+    .promo-card {
+      background: linear-gradient(135deg, #800000 0%, #a00000 100%);
+    }
+    
+    /* Navigation dots */
+    .nav-dot {
+      transition: all 0.3s ease;
+    }
+    .nav-dot.active {
+      width: 24px;
+      background: var(--primary);
+    }
+    .badge-novo {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  background: #800000;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 6px 10px;
+  border-radius: 999px;
+  letter-spacing: 1px;
+  animation: pulseNovo 1.6s ease-in-out infinite;
+  z-index: 10;
+}
+
+@keyframes pulseNovo {
+  0% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 rgba(128, 0, 0, 0.6);
+  }
+  70% {
+    transform: scale(1.1);
+    box-shadow: 0 0 0 10px rgba(128, 0, 0, 0);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+/* CARD EM BREVE */
+.em-breve-card {
+  position: relative;
+  pointer-events: none;
+  background: linear-gradient(180deg, #fff7f5, #fdecec);
+  border: 2px dashed #8b1c1c;
+  animation: respirar 4s ease-in-out infinite;
+  overflow: hidden;
+}
+
+/* SELO */
+.selo-em-breve {
+  position: absolute;
+  top: 14px;
+  right: -42px;
+  background: #8b1c1c;
+  color: #fff;
+  padding: 6px 48px;
+  transform: rotate(45deg);
+  box-shadow: 0 4px 10px rgba(0,0,0,.15);
+}
+
+.selo-em-breve span {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+}
+
+/* ANIMAÇÃO SUAVE */
+@keyframes respirar {
+  0%, 100% {
+    transform: scale(1);
+    box-shadow: 0 0 0 rgba(139,28,28,0.2);
+  }
+  50% {
+    transform: scale(1.015);
+    box-shadow: 0 12px 24px rgba(139,28,28,0.25);
+  }
+}
+.shine-effect {
+  position: absolute;
+  top: 0;
+  left: -120%;
+  width: 60%;
+  height: 100%;
+  background: linear-gradient(
+    120deg,
+    transparent 0%,
+    rgba(255,255,255,0.35) 50%,
+    transparent 100%
+  );
+  transform: skewX(-20deg);
+  transition: left 0.8s ease;
+}
+
+.product-card:hover .shine-effect {
+  left: 140%;
+}
+
+/* ============================= */
+/* FAIXA DE CATEGORIA – DELÍCIAS */
+/* ============================= */
+
+.categoria-faixa {
+  background: #800000; /* SEU vermelho */
+  color: #fff;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  padding: 14px 16px;
+  border-radius: 16px;
+
+  margin-bottom: 32px;
+
+  box-shadow: 0 6px 14px rgba(128, 0, 0, 0.25);
+}
+
+.categoria-icone {
+  font-size: 22px;
+}
+
+.categoria-titulo {
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+input[type="radio"][name="geladinho-flavor"]:checked + span {
+  color: #800000;
+  font-weight: 600;
+}
+
+input[type="radio"][name="geladinho-flavor"]:checked {
+  accent-color: #800000;
+}
+  </style>
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+ </head>
+ <body class="h-full bg-gray-50">
+  <div id="app" class="h-full overflow-auto"><!-- Floating Emojis Container -->
+   <div id="floating-emojis" class="pointer-events-none"></div><!-- Header Fixo -->
+   <header class="fixed top-0 left-0 right-0 bg-white shadow-md z-50">
+    <div class="flex items-center justify-between px-4 py-3"><!-- Menu Hambúrguer --> <button id="menu-btn" class="p-2 rounded-lg hover:bg-gray-100 transition-colors" aria-label="Abrir menu">
+      <svg class="w-6 h-6 text-gray-700" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+      </svg></button> <!-- Logo Central -->
+     <div class="flex flex-col items-center">
+      <a href="#" class="logo">
+                <img src="images/header.png" alt="Header">
+          </a>
+     </div><!-- Carrinho --> <button id="cart-btn" class="p-2 rounded-lg hover:bg-gray-100 transition-colors relative" aria-label="Ver carrinho">
+      <svg class="w-6 h-6 text-gray-700" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
+      </svg><span id="cart-badge" class="cart-badge absolute -top-1 -right-1 w-5 h-5 text-xs font-bold text-white rounded-full flex items-center justify-center hidden" style="background: #800000;">0</span> </button>
+    </div><!-- Barra de Pesquisa -->
+    <div class="px-4 pb-3">
+     <div class="search-bar flex items-center bg-gray-100 rounded-full px-4 py-2">
+      <svg class="w-5 h-5 text-gray-400 mr-2" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+      </svg><input id="search-input" type="text" placeholder="Buscar produtos..." class="bg-transparent w-full outline-none text-sm text-gray-700 placeholder-gray-400">
+     </div>
+    </div>
+   </header><!-- Sidebar Menu -->
+   <div id="sidebar-overlay" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden"></div>
+   <aside id="sidebar" class="sidebar closed fixed top-0 left-0 h-full w-72 bg-white shadow-xl z-50 overflow-y-auto">
+    <div class="p-6">
+     <div class="flex items-center justify-between mb-8">
+      <h2 class="text-xl font-bold" style="color: #800000;">Categorias</h2><button id="close-sidebar" class="p-2 rounded-lg hover:bg-gray-100">
+       <svg class="w-6 h-6 text-gray-600" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+       </svg></button>
+     </div>
+     <nav class="space-y-2"><button class="category-nav-btn w-full flex items-center px-4 py-3 rounded-xl hover:bg-red-50 transition-colors text-left" data-category="pizzas"> <span class="text-2xl mr-3">🍕</span> <span class="font-medium text-gray-700">Pizzas</span> </button> <button class="category-nav-btn w-full flex items-center px-4 py-3 rounded-xl hover:bg-red-50 transition-colors text-left" data-category="esfihas"> <span class="text-2xl mr-3">🥟</span> <span class="font-medium text-gray-700">Esfihas</span> </button> <button class="category-nav-btn w-full flex items-center px-4 py-3 rounded-xl hover:bg-red-50 transition-colors text-left" data-category="tortas"> <span class="text-2xl mr-3">🥧</span> <span class="font-medium text-gray-700">Tortas</span> </button> <button class="category-nav-btn w-full flex items-center px-4 py-3 rounded-xl hover:bg-red-50 transition-colors text-left" data-category="geladinhos"> <span class="text-2xl mr-3">🍦</span> <span class="font-medium text-gray-700">Geladinhos Gourmet</span> </button> <button class="category-nav-btn w-full flex items-center px-4 py-3 rounded-xl hover:bg-red-50 transition-colors text-left" data-category="paes-de-mel"> <span class="text-2xl mr-3">🍯</span> <span class="font-medium text-gray-700">Pães de Mel</span> </button>
+     </nav>
+     <div class="mt-8 pt-8 border-t border-gray-200">
+      <p class="text-sm text-gray-500 mb-4">Fale conosco</p>
+      <div class="flex space-x-4"><a href="#" id="sidebar-whatsapp" class="flex items-center justify-center w-12 h-12 rounded-full bg-green-500 text-white hover:bg-green-600 transition-colors" target="_blank" rel="noopener noreferrer">
+        <svg class="w-6 h-6" fill="currentColor" viewbox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z" />
+        </svg></a> <a href="#" id="sidebar-instagram" class="flex items-center justify-center w-12 h-12 rounded-full text-white hover:opacity-90 transition-opacity" style="background: linear-gradient(45deg, #f09433 0%,#e6683c 25%,#dc2743 50%,#cc2366 75%,#bc1888 100%);" target="_blank" rel="noopener noreferrer">
+        <svg class="w-6 h-6" fill="currentColor" viewbox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z" />
+        </svg></a>
+      </div>
+     </div>
+    </div>
+   </aside><!-- Conteúdo Principal -->
+   <main class="pt-28 pb-20 sm:pt-32">
+  <!-- Seção: Mais Pedidos -->
+  <section class="px-4 sm:px-6 lg:px-8 mb-8">
+    <h2 class="text-lg font-bold text-gray-800 mb-4">⭐ Mais Pedidos</h2>
+
+    <div class="flex flex-wrap justify-center gap-4 sm:gap-6">
+
+      <!-- Pizza -->
+      <button class="category-circle flex flex-col items-center" data-category="pizzas">
+        <div class="w-20 h-20 sm:w-24 sm:h-24 rounded-full overflow-hidden shadow-lg border-4 border-white"
+             style="box-shadow: 0 4px 15px rgba(128,0,0,0.2);">
+          <img
+            src="images/pportuguesa.jpeg"
+            alt="Pizza"
+            class="w-full h-full object-cover">
+        </div>
+        <span class="mt-2 text-xs sm:text-sm font-medium text-gray-700">Pizza</span>
+      </button>
+
+      <!-- Torta -->
+      <button class="category-circle flex flex-col items-center" data-category="tortas">
+        <div class="w-20 h-20 sm:w-24 sm:h-24 rounded-full overflow-hidden shadow-lg border-4 border-white"
+             style="box-shadow: 0 4px 15px rgba(128,0,0,0.2);">
+          <img
+            src="images/tbmorango.jpeg"
+            alt="Torta"
+            class="w-full h-full object-cover">
+        </div>
+        <span class="mt-2 text-xs sm:text-sm font-medium text-gray-700">Torta</span>
+      </button>
+
+      <!-- Geladinho -->
+      <button class="category-circle flex flex-col items-center" data-category="geladinhos">
+        <div class="w-20 h-20 sm:w-24 sm:h-24 rounded-full overflow-hidden shadow-lg border-4 border-white"
+             style="box-shadow: 0 4px 15px rgba(128,0,0,0.2);">
+          <img
+            src="images/geladinho.jpeg"
+            alt="Geladinho"
+            class="w-full h-full object-cover">
+        </div>
+        <span class="mt-2 text-xs sm:text-sm font-medium text-gray-700">Geladinho</span>
+      </button>
+
+    </div>
+  </section>
+   </section>  <!-- Seção: Boas-vindas -->
+  <section class="px-4 mb-8">
+    <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
+      <h2 id="welcome-title" class="text-xl font-bold mb-3" style="color: #800000;">
+        🍕 Bem-vindo ao nosso cardápio!
+      </h2>
+
+      <p id="welcome-text" class="text-gray-600 text-sm leading-relaxed">
+        Escolha seus produtos favoritos, adicione à sacola e finalize seu pedido pelo WhatsApp.
+        Aproveite nossas promoções e cupons de desconto disponíveis no site.
+        Bom apetite! 😋
+      </p>
+    </div>
+    </main>
+  </section>
+
+  <!-- Categoria: Pizzas -->
+  <section id="cat-pizzas" class="category-section px-4 mb-8">
+    <div class="categoria-faixa mb-4">
+      <span class="categoria-icone">🍕</span>
+      <h2 class="categoria-titulo">Pizzas</h2>
+    </div>
+
+  <!-- Card Promoção -->
+  <div class="promo-card rounded-2xl p-5 mb-4 text-white relative overflow-hidden">
+
+    <!-- Logo no lugar do SVG -->
+    <div class="absolute top-3 right-3 w-20 h-20 opacity-90">
+      <img
+        src="images/logo.png"
+        alt="Logo"
+        class="w-full h-full object-contain">
+    </div>
+
+    <span class="inline-block px-3 py-1 bg-yellow-400 text-yellow-900 text-xs font-bold rounded-full mb-2">
+      🍕 COMBO PIZZA + REFRESCO
+    </span>
+
+    <h3 class="text-xl font-bold mb-1">
+      2 Pizzas + Coca-Cola 2L
+    </h3>
+
+    <p class="text-red-100 text-sm mb-3">
+      Qualquer sabor + Coca-Cola 2L !
+    </p>
+
+    <div class="flex items-center justify-between">
+      <div>
+        <span class="text-red-200 line-through text-sm">R$ 115,00</span>
+        <span class="text-2xl font-bold ml-2">R$ 95,00</span>
+      </div>
+
+      <div class="bg-white px-4 py-2 rounded-full font-bold text-sm" style="color:#800000;">
+        "FOMEZERO"
+      </div>
+    </div>
+
+  </div>
+</section>
+
+      <!-- Grid de Produtos -->
+<div class="grid grid-cols-2 gap-4">
+
+  <!-- Pizza Calabresa -->
+  <div class="product-card bg-white rounded-2xl overflow-hidden shadow-sm"
+       data-id="pizza-1"
+       data-name="Pizza Calabresa"
+       data-price="45.00"
+       data-desc="Molho de tomate, mussarela, calabresa fatiada e cebola"
+       data-category="pizzas"
+       data-image="images/pcalabresa.jpeg">
+
+    <div class="h-32 bg-gray-200 overflow-hidden">
+      <img src="images/pcalabresa.jpeg"
+           alt="Pizza Calabresa"
+           loading="lazy"
+           class="w-full h-full object-cover object-center">
+    </div>
+
+    <div class="p-4">
+      <h3 class="font-semibold text-gray-800 text-sm mb-1">Pizza Calabresa</h3>
+      <p class="text-lg font-bold" style="color:#800000;">R$ 45,00</p>
+      <button
+  class="geladinho-btn w-full mt-3 py-2 rounded-full text-white text-sm font-medium"
+  style="background:#800000;">
+  Ver detalhes
+</button>
+
+    </div>
+  </div>
+
+  <!-- Pizza Frango com Catupiry -->
+  <div class="product-card bg-white rounded-2xl overflow-hidden shadow-sm"
+       data-id="pizza-2"
+       data-name="Pizza Frango com Catupiry"
+       data-price="45.00"
+       data-desc="Molho de tomate, mussarela, frango desfiado e requeijão cremoso"
+       data-category="pizzas"
+       data-image="images/pfrango.jpeg">
+
+    <div class="h-32 bg-gray-200 overflow-hidden">
+      <img src="images/pfrango.jpeg"
+           alt="Pizza Frango com Catupiry"
+           loading="lazy"
+           class="w-full h-full object-cover object-center">
+    </div>
+
+    <div class="p-4">
+      <h3 class="font-semibold text-gray-800 text-sm mb-1">Pizza Frango com Catupiry</h3>
+      <p class="text-lg font-bold" style="color:#800000;">R$ 45,00</p>
+      <button class="view-details-btn w-full mt-3 py-2 rounded-full text-white text-sm font-medium hover:opacity-90"
+              style="background:#800000;">Ver detalhes</button>
+    </div>
+  </div>
+
+  <!-- Pizza Portuguesa -->
+  <div class="product-card bg-white rounded-2xl overflow-hidden shadow-sm"
+       data-id="pizza-3"
+       data-name="Pizza Portuguesa"
+       data-price="45.00"
+       data-desc="Molho de tomate, mussarela, presunto, ovos, cebola, ervilha e azeitona"
+       data-category="pizzas"
+       data-image="images/pportuguesa.jpeg">
+
+    <div class="h-32 bg-gray-200 overflow-hidden">
+      <img src="images/pportuguesa.jpeg"
+           alt="Pizza Portuguesa"
+           loading="lazy"
+           class="w-full h-full object-cover object-center">
+    </div>
+
+    <div class="p-4">
+      <h3 class="font-semibold text-gray-800 text-sm mb-1">Pizza Portuguesa</h3>
+      <p class="text-lg font-bold" style="color:#800000;">R$ 45,00</p>
+      <button class="view-details-btn w-full mt-3 py-2 rounded-full text-white text-sm font-medium hover:opacity-90"
+              style="background:#800000;">Ver detalhes</button>
+    </div>
+  </div>
+
+  <!-- Pizza Brócolis com Bacon -->
+  <div class="product-card bg-white rounded-2xl overflow-hidden shadow-sm"
+       data-id="pizza-4"
+       data-name="Pizza Brócolis com Bacon"
+       data-price="45.00"
+       data-desc="Molho de tomate, mussarela, brócolis refogado, bacon crocante e alho"
+       data-category="pizzas"
+       data-image="images/pbrocolis.jpeg">
+
+    <div class="h-32 bg-gray-200 overflow-hidden">
+      <img src="images/pbrocolis.jpeg"
+           alt="Pizza Brócolis com Bacon"
+           loading="lazy"
+           class="w-full h-full object-cover object-center">
+    </div>
+
+    <div class="p-4">
+      <h3 class="font-semibold text-gray-800 text-sm mb-1">Pizza Brócolis com Bacon</h3>
+      <p class="text-lg font-bold" style="color:#800000;">R$ 45,00</p>
+      <button class="view-details-btn w-full mt-3 py-2 rounded-full text-white text-sm font-medium hover:opacity-90"
+              style="background:#800000;">Ver detalhes</button>
+    </div>
+  </div>
+
+  <!-- Pizza Lombinho -->
+  <div class="product-card bg-white rounded-2xl overflow-hidden shadow-sm"
+       data-id="pizza-5"
+       data-name="Pizza Lombinho"
+       data-price="45.00"
+       data-desc="Molho de tomate, mussarela, lombinho suíno defumado e cebola"
+       data-category="pizzas"
+       data-image="images/plombinho.jpeg">
+
+    <div class="h-32 bg-gray-200 overflow-hidden">
+      <img src="images/plombinho.jpeg"
+           alt="Pizza Lombinho"
+           loading="lazy"
+           class="w-full h-full object-cover object-center">
+    </div>
+
+    <div class="p-4">
+      <h3 class="font-semibold text-gray-800 text-sm mb-1">Pizza Lombinho</h3>
+      <p class="text-lg font-bold" style="color:#800000;">R$ 45,00</p>
+      <button class="view-details-btn w-full mt-3 py-2 rounded-full text-white text-sm font-medium hover:opacity-90"
+              style="background:#800000;">Ver detalhes</button>
+    </div>
+  </div>
+ <!-- Pizza mussarela -->
+  <div class="product-card bg-white rounded-2xl overflow-hidden shadow-sm"
+       data-id="pizza-6"
+       data-name="Pizza Mussarela"
+       data-price="45.00"
+       data-desc="Molho de tomate, mussarela, tomate e orégano"
+       data-category="pizzas"
+       data-image="images/pmussarela.jpeg">
+
+    <div class="h-32 bg-gray-200 overflow-hidden">
+      <img src="images/pmussarela.jpeg"
+           alt="Pizza Mussarela"
+           loading="lazy"
+           class="w-full h-full object-cover object-center">
+    </div>
+
+    <div class="p-4">
+      <h3 class="font-semibold text-gray-800 text-sm mb-1">Pizza Mussarela</h3>
+      <p class="text-lg font-bold" style="color:#800000;">R$ 45,00</p>
+      <button class="view-details-btn w-full mt-3 py-2 rounded-full text-white text-sm font-medium hover:opacity-90"
+              style="background:#800000;">Ver detalhes</button>
+    </div>
+  </div>
+</div>
+     <!-- Categoria: Esfihas -->
+<section id="cat-esfihas" class="category-section px-4 mb-8">
+ <div class="categoria-faixa mb-4">
+  <span class="categoria-icone">🥟</span>
+  <h2 class="categoria-titulo">Esfihas</h2>
+</div>
+
+  <!-- Card Combo -->
+  <div class="bg-gradient-to-r from-amber-500 to-orange-500 rounded-2xl p-5 mb-4 text-white relative overflow-hidden">
+    <div class="absolute -right-4 -bottom-4 w-24 h-24 opacity-20">
+      <img src="images/ecarne.jpeg" class="w-full h-full object-cover rounded-full" alt="Combo Esfihas">
+    </div>
+
+    <span class="inline-block px-3 py-1 bg-white text-orange-600 text-xs font-bold rounded-full mb-2">
+      ✨ MONTE SEU COMBO
+    </span>
+
+    <h3 class="text-xl font-bold mb-1">Combo de Esfihas</h3>
+    <p class="text-orange-100 text-sm mb-3">
+      Escolha 6 esfihas por apenas R$ 28,00
+    </p>
+
+    <div class="flex items-center justify-between">
+      <div>
+        <span class="text-orange-200 text-sm">Total do combo</span>
+        <span class="text-2xl font-bold ml-2">R$ 28,00</span>
+      </div>
+
+      <button class="combo-btn bg-white text-orange-600 px-4 py-2 rounded-full font-semibold text-sm">
+        COMBOESFIHA
+      </button>
+    </div>
+  </div>
+
+  <!-- Grid de produtos -->
+  <div class="grid grid-cols-2 gap-4">
+
+    <!-- Frango com Catupiry -->
+    <div class="product-card bg-white rounded-2xl overflow-hidden shadow-sm"
+      data-id="esfiha-frango"
+      data-name="Esfiha de Frango com Catupiry"
+      data-price="5.00"
+      data-desc="Frango desfiado temperado com catupiry cremoso"
+      data-category="esfihas">
+
+      <div class="h-32">
+        <img src="images/efrango.jpeg" class="w-full h-full object-cover" alt="Esfiha de Frango">
+      </div>
+
+      <div class="p-4">
+        <h3 class="font-semibold text-gray-800 text-sm mb-1">Frango com Catupiry</h3>
+        <p class="text-lg font-bold" style="color:#800000;">R$ 5,00</p>
+        <button class="view-details-btn w-full mt-3 py-2 rounded-full text-white text-sm font-medium"
+          style="background:#800000;">
+          Ver detalhes
+        </button>
+      </div>
+    </div>
+
+    <!-- Calabresa -->
+    <div class="product-card bg-white rounded-2xl overflow-hidden shadow-sm"
+      data-id="esfiha-calabresa"
+      data-name="Esfiha de Calabresa"
+      data-price="5.00"
+      data-desc="Calabresa fatiada com cebola e tempero especial"
+      data-category="esfihas">
+
+      <div class="h-32">
+        <img src="images/ecalabresa.jpeg" class="w-full h-full object-cover" alt="Esfiha Calabresa">
+      </div>
+
+      <div class="p-4">
+        <h3 class="font-semibold text-gray-800 text-sm mb-1">Calabresa</h3>
+        <p class="text-lg font-bold" style="color:#800000;">R$ 5,00</p>
+        <button class="view-details-btn w-full mt-3 py-2 rounded-full text-white text-sm font-medium"
+          style="background:#800000;">
+          Ver detalhes
+        </button>
+      </div>
+    </div>
+
+    <!-- Queijo com Ricota -->
+    <div class="product-card bg-white rounded-2xl overflow-hidden shadow-sm"
+      data-id="esfiha-queijo"
+      data-name="Esfiha de Queijo com Ricota"
+      data-price="5.00"
+      data-desc="Queijo derretido com ricota cremosa e leve"
+      data-category="esfihas">
+
+      <div class="h-32">
+        <img src="images/ericota.jpeg" class="w-full h-full object-cover" alt="Esfiha de Queijo">
+      </div>
+
+      <div class="p-4">
+        <h3 class="font-semibold text-gray-800 text-sm mb-1">Queijo com Ricota</h3>
+        <p class="text-lg font-bold" style="color:#800000;">R$ 5,00</p>
+        <button class="view-details-btn w-full mt-3 py-2 rounded-full text-white text-sm font-medium"
+          style="background:#800000;">
+          Ver detalhes
+        </button>
+      </div>
+    </div>
+
+    <!-- Brócolis com Bacon -->
+    <div class="product-card bg-white rounded-2xl overflow-hidden shadow-sm"
+      data-id="esfiha-brocolis"
+      data-name="Esfiha de Brócolis com Bacon"
+      data-price="5.00"
+      data-desc="Brócolis refogado com bacon crocante"
+      data-category="esfihas">
+
+      <div class="h-32">
+        <img src="images/ebrocolis.jpeg" class="w-full h-full object-cover" alt="Esfiha Brócolis">
+      </div>
+
+      <div class="p-4">
+        <h3 class="font-semibold text-gray-800 text-sm mb-1">Brócolis com Bacon</h3>
+        <p class="text-lg font-bold" style="color:#800000;">R$ 5,00</p>
+        <button class="view-details-btn w-full mt-3 py-2 rounded-full text-white text-sm font-medium"
+          style="background:#800000;">
+          Ver detalhes
+        </button>
+      </div>
+    </div>
+
+    <!-- Carne -->
+    <div class="product-card bg-white rounded-2xl overflow-hidden shadow-sm"
+      data-id="esfiha-carne"
+      data-name="Esfiha de Carne"
+      data-price="5.00"
+      data-desc="Carne moída temperada com especiarias árabes"
+      data-category="esfihas">
+
+      <div class="h-32">
+        <img src="images/ecarne.jpeg" class="w-full h-full object-cover" alt="Esfiha de Carne">
+      </div>
+
+      <div class="p-4">
+        <h3 class="font-semibold text-gray-800 text-sm mb-1">Carne</h3>
+        <p class="text-lg font-bold" style="color:#800000;">R$ 5,00</p>
+        <button class="view-details-btn w-full mt-3 py-2 rounded-full text-white text-sm font-medium"
+          style="background:#800000;">
+          Ver detalhes
+        </button>
+      </div>
+    </div>
+
+  </div>
+ </section>
+ <!-- Categoria: Tortas Sob Encomenda -->
+<section id="cat-tortas" class="category-section px-4 mt-16 mb-8">
+
+  <div class="categoria-faixa">
+    <span class="categoria-icone">🥧</span>
+    <h2 class="categoria-titulo">Tortas (sob encomenda)</h2>
+  </div>
+
+  <div class="grid grid-cols-2 gap-4">
+
+    <!-- Bombom de Morango -->
+    <div class="product-card bg-white rounded-2xl overflow-hidden shadow-sm"
+      data-id="torta-bombom-morango"
+      data-name="Torta Bombom de Morango"
+      data-price-medium="85.00"
+      data-price-large="140.00"
+      data-desc="Camadas de chocolate, creme branco e morangos frescos. (Pedir sob encomenda.)"
+      data-category="tortas">
+
+      <div class="h-32">
+        <img src="images/tbmorango.jpeg" class="w-full h-full object-cover" alt="Torta Bombom de Morango">
+      </div>
+
+      <div class="p-4">
+        <h3 class="font-semibold text-gray-800 text-sm mb-1">Bombom de Morango</h3>
+        <p class="text-sm text-gray-600">Média: <strong>R$ 85,00</strong></p>
+        <p class="text-sm text-gray-600">Grande: <strong>R$ 140,00</strong></p>
+        <button class="view-details-btn w-full mt-3 py-2 rounded-full text-white text-sm"
+          style="background:#800000;">Ver detalhes</button>
+      </div>
+    </div>
+
+    <!-- Bombom de Uva -->
+    <div class="product-card bg-white rounded-2xl overflow-hidden shadow-sm"
+      data-id="torta-bombom-uva"
+      data-name="Torta Bombom de Uva"
+      data-price-medium="85.00"
+      data-price-large="140.00"
+      data-desc="Chocolate ao leite, creme suave e uvas frescas selecionadas. (Pedir sob encomenda.)"
+      data-category="tortas">
+
+      <div class="h-32">
+        <img src="images/tbombomuva.jpeg" class="w-full h-full object-cover" alt="Torta Bombom de Uva">
+      </div>
+
+      <div class="p-4">
+        <h3 class="font-semibold text-gray-800 text-sm mb-1">Bombom de Uva</h3>
+        <p class="text-sm text-gray-600">Média: <strong>R$ 85,00</strong></p>
+        <p class="text-sm text-gray-600">Grande: <strong>R$ 140,00</strong></p>
+        <button class="view-details-btn w-full mt-3 py-2 rounded-full text-white text-sm"
+          style="background:#800000;">Ver detalhes</button>
+      </div>
+    </div>
+
+    <!-- Choco Oreo -->
+    <div class="product-card bg-white rounded-2xl overflow-hidden shadow-sm"
+      data-id="torta-choco-oreo"
+      data-name="Torta Choco Oreo"
+      data-price-medium="80.00"
+      data-price-large="135.00"
+      data-desc="Base crocante, creme de chocolate e pedaços de Oreo. (Pedir sob encomenda.)"
+      data-category="tortas">
+
+      <div class="h-32">
+        <img src="images/tchocooreo.jpeg" class="w-full h-full object-cover" alt="Torta Choco Oreo">
+      </div>
+
+      <div class="p-4">
+        <h3 class="font-semibold text-gray-800 text-sm mb-1">Choco Oreo</h3>
+        <p class="text-sm text-gray-600">Média: <strong>R$ 80,00</strong></p>
+        <p class="text-sm text-gray-600">Grande: <strong>R$ 135,00</strong></p>
+        <button class="view-details-btn w-full mt-3 py-2 rounded-full text-white text-sm"
+          style="background:#800000;">Ver detalhes</button>
+      </div>
+    </div>
+
+    <!-- Maracujá Trufado -->
+    <div class="product-card bg-white rounded-2xl overflow-hidden shadow-sm"
+      data-id="torta-maracuja"
+      data-name="Torta de Maracujá Trufado"
+      data-price-medium="85.00"
+      data-price-large="140.00"
+      data-desc="Recheio trufado de maracujá com chocolate branco. (Pedir sob encomenda.)"
+      data-category="tortas">
+
+      <div class="h-32">
+        <img src="images/tmaracujat.jpeg" class="w-full h-full object-cover" alt="Torta de Maracujá">
+      </div>
+
+      <div class="p-4">
+        <h3 class="font-semibold text-gray-800 text-sm mb-1">Maracujá Trufado</h3>
+        <p class="text-sm text-gray-600">Média: <strong>R$ 85,00</strong></p>
+        <p class="text-sm text-gray-600">Grande: <strong>R$ 140,00</strong></p>
+        <button class="view-details-btn w-full mt-3 py-2 rounded-full text-white text-sm"
+          style="background:#800000;">Ver detalhes</button>
+      </div>
+    </div>
+
+    <!-- Torta de Limão -->
+    <div class="product-card bg-white rounded-2xl overflow-hidden shadow-sm"
+      data-id="torta-limao"
+      data-name="Torta de Limão"
+      data-price-medium="80.00"
+      data-price-large="135.00"
+      data-desc="Creme de limão equilibrado com base crocante. (Pedir sob encomenda.)"
+      data-category="tortas">
+
+      <div class="h-32">
+        <img src="images/tlimao.jpeg" class="w-full h-full object-cover" alt="Torta de Limão">
+      </div>
+
+      <div class="p-4">
+        <h3 class="font-semibold text-gray-800 text-sm mb-1">Torta de Limão</h3>
+        <p class="text-sm text-gray-600">Média: <strong>R$ 80,00</strong></p>
+        <p class="text-sm text-gray-600">Grande: <strong>R$ 135,00</strong></p>
+        <button class="view-details-btn w-full mt-3 py-2 rounded-full text-white text-sm"
+          style="background:#800000;">Ver detalhes</button>
+      </div>
+    </div>
+
+  </div>
+
+ <!-- Categoria: Tortas (fatia) -->
+<section id="cat-tortas-fatia" class="category-section px-4 mt-16 mb-8">
+
+  <div class="categoria-faixa">
+    <span class="categoria-icone">🍰</span>
+    <h2 class="categoria-titulo">Tortas (fatia)</h2>
+  </div>
+
+  <div class="grid grid-cols-2 gap-4">
+
+    <!-- Bombom de Morango -->
+    <div class="product-card bg-white rounded-2xl overflow-hidden shadow-sm"
+      data-id="fatia-torta-1"
+      data-name="Fatia Bombom de Morango"
+      data-price="15.00"
+      data-desc="Massa crocante, recheio cremoso e morangos frescos cobertos com chocolate"
+      data-category="tortas-fatia">
+
+      <div class="h-32">
+        <img src="images/tbmorangof.jpeg" class="w-full h-full object-cover">
+      </div>
+
+      <div class="p-4">
+        <h3 class="font-semibold text-gray-800 text-sm mb-1">Bombom de Morango</h3>
+        <p class="text-lg font-bold" style="color:#800000;">R$ 15,00</p>
+        <button class="view-details-btn w-full mt-3 py-2 rounded-full text-white text-sm font-medium"
+          style="background:#800000;">Ver detalhes</button>
+      </div>
+    </div>
+
+    <!-- Maracujá Trufado -->
+    <div class="product-card bg-white rounded-2xl overflow-hidden shadow-sm"
+      data-id="fatia-torta-2"
+      data-name="Fatia Maracujá Trufado"
+      data-price="15.00"
+      data-desc="Recheio intenso de maracujá com ganache de chocolate"
+      data-category="tortas-fatia">
+
+      <div class="h-32">
+        <img src="images/tmaracujtf.jpeg" class="w-full h-full object-cover">
+      </div>
+
+      <div class="p-4">
+        <h3 class="font-semibold text-gray-800 text-sm mb-1">Maracujá Trufado</h3>
+        <p class="text-lg font-bold" style="color:#800000;">R$ 15,00</p>
+        <button class="view-details-btn w-full mt-3 py-2 rounded-full text-white text-sm font-medium"
+          style="background:#800000;">Ver detalhes</button>
+      </div>
+    </div>
+
+    <!-- Bombom de Uva -->
+    <div class="product-card bg-white rounded-2xl overflow-hidden shadow-sm"
+      data-id="fatia-torta-3"
+      data-name="Fatia Bombom de Uva"
+      data-price="15.00"
+      data-desc="Creme de ninho com uvas frescas e cobertura de chocolate"
+      data-category="tortas-fatia">
+
+      <div class="h-32">
+        <img src="images/tbuvaf.jpeg" class="w-full h-full object-cover">
+      </div>
+
+      <div class="p-4">
+        <h3 class="font-semibold text-gray-800 text-sm mb-1">Bombom de Uva</h3>
+        <p class="text-lg font-bold" style="color:#800000;">R$ 15,00</p>
+        <button class="view-details-btn w-full mt-3 py-2 rounded-full text-white text-sm font-medium"
+          style="background:#800000;">Ver detalhes</button>
+      </div>
+    </div>
+
+    <!-- Choco Oreo -->
+    <div class="product-card bg-white rounded-2xl overflow-hidden shadow-sm"
+      data-id="fatia-torta-4"
+      data-name="Fatia Choco Oreo"
+      data-price="15.00"
+      data-desc="Base crocante de Oreo com mousse de chocolate"
+      data-category="tortas-fatia">
+
+      <div class="h-32">
+        <img src="images/tchocof.jpeg" class="w-full h-full object-cover">
+      </div>
+
+      <div class="p-4">
+        <h3 class="font-semibold text-gray-800 text-sm mb-1">Choco Oreo</h3>
+        <p class="text-lg font-bold" style="color:#800000;">R$ 15,00</p>
+        <button class="view-details-btn w-full mt-3 py-2 rounded-full text-white text-sm font-medium"
+          style="background:#800000;">Ver detalhes</button>
+      </div>
+    </div>
+
+    <!-- Ninho com Morango -->
+    <div class="product-card bg-white rounded-2xl overflow-hidden shadow-sm"
+      data-id="fatia-torta-5"
+      data-name="Fatia Ninho com Morango"
+      data-price="15.00"
+      data-desc="Creme de leite ninho super cremoso com morangos frescos"
+      data-category="tortas-fatia">
+
+      <div class="h-32">
+        <img src="images/tnmorangof.jpeg" class="w-full h-full object-cover">
+      </div>
+
+      <div class="p-4">
+        <h3 class="font-semibold text-gray-800 text-sm mb-1">Ninho com Morango</h3>
+        <p class="text-lg font-bold" style="color:#800000;">R$ 15,00</p>
+        <button class="view-details-btn w-full mt-3 py-2 rounded-full text-white text-sm font-medium"
+          style="background:#800000;">Ver detalhes</button>
+      </div>
+    </div>
+
+    <!-- Ninho com Uva -->
+    <div class="product-card bg-white rounded-2xl overflow-hidden shadow-sm"
+      data-id="fatia-torta-6"
+      data-name="Fatia Ninho com Uva"
+      data-price="15.00"
+      data-desc="Creme de ninho com uvas verdes frescas e cobertura de chocolate"
+      data-category="tortas-fatia">
+
+      <div class="h-32">
+        <img src="images/tnuvaf.jpeg" class="w-full h-full object-cover">
+      </div>
+
+      <div class="p-4">
+        <h3 class="font-semibold text-gray-800 text-sm mb-1">Ninho com Uva</h3>
+        <p class="text-lg font-bold" style="color:#800000;">R$ 15,00</p>
+        <button class="view-details-btn w-full mt-3 py-2 rounded-full text-white text-sm font-medium"
+          style="background:#800000;">Ver detalhes</button>
+      </div>
+    </div>
+
+    <!-- Limão -->
+    <div class="product-card bg-white rounded-2xl overflow-hidden shadow-sm"
+      data-id="fatia-torta-7"
+      data-name="Fatia Torta de Limão"
+      data-price="15.00"
+      data-desc="Recheio cremoso de limão com base crocante e cobertura suave"
+      data-category="tortas-fatia">
+
+      <div class="h-32">
+        <img src="images/tlimaof.jpeg" class="w-full h-full object-cover">
+      </div>
+
+      <div class="p-4">
+        <h3 class="font-semibold text-gray-800 text-sm mb-1">Torta de Limão</h3>
+        <p class="text-lg font-bold" style="color:#800000;">R$ 15,00</p>
+        <button class="view-details-btn w-full mt-3 py-2 rounded-full text-white text-sm font-medium"
+          style="background:#800000;">Ver detalhes</button>
+      </div>
+    </div>
+</section>
+<!-- Categoria: Copo Da Felicidade -->
+<section id="cat-copo-felicidade" class="category-section px-4 mt-16 mb-8">
+
+  <div class="categoria-faixa">
+    <span class="categoria-icone">🥤</span>
+    <h2 class="categoria-titulo">Copo da Felicidade</h2>
+  </div>
+
+  <div class="grid grid-cols-2 gap-4">
+
+    <!-- Brownie com Ninho -->
+    <div class="product-card bg-white rounded-2xl overflow-hidden shadow-sm relative"
+      data-id="copo-brownie-ninho"
+      data-name="Copo da Felicidade – Brownie com Ninho"
+      data-price="15.00"
+      data-desc="Camadas generosas de brownie, ninho e creme de chocolate"
+      data-category="tortas-fatia">
+
+      <span class="badge-novo">NOVO</span>
+
+      <div class="h-32">
+        <img src="images/cpbrownie.jpeg" class="w-full h-full object-cover">
+      </div>
+
+      <div class="p-4">
+        <h3 class="font-semibold text-gray-800 text-sm mb-1">
+          Brownie com Ninho
+        </h3>
+
+        <p class="text-lg font-bold" style="color:#800000;">R$ 15,00</p>
+
+        <button class="view-details-btn w-full mt-3 py-2 rounded-full text-white text-sm font-medium"
+          style="background:#800000;">
+          Ver detalhes
+        </button>
+      </div>
+    </div>
+
+    <!-- Maracujá Trufado -->
+    <div class="product-card bg-white rounded-2xl overflow-hidden shadow-sm relative"
+      data-id="copo-maracuja"
+      data-name="Copo da Felicidade – Maracujá Trufado"
+      data-price="15.00"
+      data-desc="Creme trufado de maracujá com chocolate e camadas cremosas"
+      data-category="tortas-fatia">
+
+      <span class="badge-novo">NOVO</span>
+
+      <div class="h-32">
+        <img src="images/cpmaracuja.jpeg" class="w-full h-full object-cover">
+      </div>
+
+      <div class="p-4">
+        <h3 class="font-semibold text-gray-800 text-sm mb-1">
+          Maracujá Trufado
+        </h3>
+
+        <p class="text-lg font-bold" style="color:#800000;">R$ 15,00</p>
+
+        <button class="view-details-btn w-full mt-3 py-2 rounded-full text-white text-sm font-medium"
+          style="background:#800000;">
+          Ver detalhes
+        </button>
+      </div>
+    </div>
+
+    <!-- Bombom de Uva -->
+    <div class="product-card bg-white rounded-2xl overflow-hidden shadow-sm relative"
+      data-id="copo-bombom-uva"
+      data-name="Copo da Felicidade – Bombom de Uva"
+      data-price="15.00"
+      data-desc="Creme de ninho com uvas frescas e cobertura de chocolate"
+      data-category="tortas-fatia">
+
+      <span class="badge-novo">NOVO</span>
+
+      <div class="h-32">
+        <img src="images/cpuva.jpeg" class="w-full h-full object-cover">
+      </div>
+
+      <div class="p-4">
+        <h3 class="font-semibold text-gray-800 text-sm mb-1">
+          Bombom de Uva
+        </h3>
+
+        <p class="text-lg font-bold" style="color:#800000;">R$ 15,00</p>
+
+        <button class="view-details-btn w-full mt-3 py-2 rounded-full text-white text-sm font-medium"
+          style="background:#800000;">
+          Ver detalhes
+        </button>
+      </div>
+    </div>
+
+    <div class="product-card em-breve-card">
+
+  <div class="selo-em-breve">
+    <span>EM BREVE</span>
+  </div>
+
+  <div class="h-32 flex items-center justify-center text-rose-900 text-sm font-medium">
+    Um novo doce está sendo preparado 💕
+  </div>
+
+  <div class="p-4 text-center">
+    <h3 class="font-semibold text-rose-800 text-sm mb-1">
+      Delícias da Casa
+    </h3>
+    <p class="text-xs text-rose-600">
+      Saindo do forno...
+    </p>
+  </div>
+
+</div>
+</section>
+     <!-- Categoria: Geladinhos Gourmet -->
+<section id="cat-geladinhos" class="category-section px-4 mt-16 mb-8">
+
+  <div class="categoria-faixa">
+    <span class="categoria-icone">🍦</span>
+    <h2 class="categoria-titulo">Geladinhos Gourmet</h2>
+  </div>
+
+ <div
+  class="product-card group bg-white rounded-2xl overflow-hidden shadow-sm transition-all duration-300 hover:shadow-md hover:-translate-y-1"
+  data-id="geladinho"
+  data-name="Geladinho Gourmet"
+  data-price="5.00"
+  data-category="geladinhos"
+>
+<div class="product-card group bg-white rounded-2xl overflow-hidden shadow-sm relative">
+<div class="absolute inset-0 pointer-events-none overflow-hidden rounded-2xl">
+  <div class="shine-effect"></div>
+</div>
+
+
+  <!-- IMAGEM -->
+  <div class="relative h-32 overflow-hidden">
+    <img
+      src="images/geladinho.jpeg"
+      alt="Geladinho Gourmet"
+      class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
+    />
+
+    <!-- brilho leve -->
+    <div class="absolute inset-0 bg-gradient-to-t from-black/15 to-transparent"></div>
+  </div>
+
+  <!-- CONTEÚDO -->
+  <div class="p-4">
+    <h3 class="font-semibold text-gray-800 text-sm mb-1">
+      Geladinho Gourmet
+    </h3>
+
+    <p class="text-lg font-bold mb-3" style="color:#800000;">
+      R$ 5,00
+    </p>
+
+    <button
+      class="view-details-btn w-full py-2 rounded-full text-white text-sm font-medium transition-all duration-300 hover:brightness-110"
+      style="background:#800000;"
+    >
+      Escolher sabor
+    </button>
+  </div>
+</section>
+
+     <!-- Categoria: Pães de Mel -->
+<section id="cat-paes-de-mel" class="category-section px-4 mt-16 mb-8">
+
+  <!-- Faixa de título -->
+  <div class="categoria-faixa">
+    <span class="categoria-icone">🍯</span>
+    <h2 class="categoria-titulo">Pães de Mel</h2>
+  </div>
+
+  <div class="grid grid-cols-2 gap-4">
+
+    <!-- Doce de Leite -->
+    <div class="product-card bg-white rounded-2xl overflow-hidden shadow-sm"
+      data-id="pao-mel-doce-leite"
+      data-name="Pão de Mel – Doce de Leite"
+      data-price="5.00"
+      data-desc="Cobertura de chocolate ao leite com recheio cremoso de doce de leite"
+      data-category="paes-de-mel">
+
+      <div class="h-32">
+        <img src="images/pmdocedeleite.jpeg" class="w-full h-full object-cover">
+      </div>
+
+      <div class="p-4">
+        <h3 class="font-semibold text-gray-800 text-sm mb-1">Doce de Leite</h3>
+        <p class="text-lg font-bold" style="color:#800000;">R$ 5,00</p>
+        <button class="view-details-btn w-full mt-3 py-2 rounded-full text-white text-sm font-medium"
+          style="background:#800000;">Ver detalhes</button>
+      </div>
+    </div>
+
+    <!-- Prestígio -->
+    <div class="product-card bg-white rounded-2xl overflow-hidden shadow-sm"
+      data-id="pao-mel-prestigio"
+      data-name="Pão de Mel – Prestígio"
+      data-price="5.00"
+      data-desc="Chocolate ao leite com recheio cremoso de coco e toque de chocolate"
+      data-category="paes-de-mel">
+
+      <div class="h-32">
+        <img src="images/pmprestigio.jpeg" class="w-full h-full object-cover">
+      </div>
+
+      <div class="p-4">
+        <h3 class="font-semibold text-gray-800 text-sm mb-1">Prestígio</h3>
+        <p class="text-lg font-bold" style="color:#800000;">R$ 5,00</p>
+        <button class="view-details-btn w-full mt-3 py-2 rounded-full text-white text-sm font-medium"
+          style="background:#800000;">Ver detalhes</button>
+      </div>
+    </div>
+
+    <!-- Brigadeiro -->
+    <div class="product-card bg-white rounded-2xl overflow-hidden shadow-sm"
+      data-id="pao-mel-brigadeiro"
+      data-name="Pão de Mel – Brigadeiro"
+      data-price="5.00"
+      data-desc="Recheio generoso de brigadeiro cremoso com cobertura de chocolate"
+      data-category="paes-de-mel">
+
+      <div class="h-32">
+        <img src="images/pmbrigadeiro.jpeg" class="w-full h-full object-cover">
+      </div>
+
+      <div class="p-4">
+        <h3 class="font-semibold text-gray-800 text-sm mb-1">Brigadeiro</h3>
+        <p class="text-lg font-bold" style="color:#800000;">R$ 5,00</p>
+        <button class="view-details-btn w-full mt-3 py-2 rounded-full text-white text-sm font-medium"
+          style="background:#800000;">Ver detalhes</button>
+      </div>
+    </div>
+
+    <!-- Ninho com Nutella -->
+    <div class="product-card bg-white rounded-2xl overflow-hidden shadow-sm"
+      data-id="pao-mel-ninho-nutella"
+      data-name="Pão de Mel – Ninho com Nutella"
+      data-price="5.00"
+      data-desc="Recheio cremoso de leite ninho com Nutella e cobertura de chocolate"
+      data-category="paes-de-mel">
+
+      <div class="h-32">
+        <img src="images/pmninho.jpeg" class="w-full h-full object-cover">
+      </div>
+
+      <div class="p-4">
+        <h3 class="font-semibold text-gray-800 text-sm mb-1">Ninho com Nutella</h3>
+        <p class="text-lg font-bold" style="color:#800000;">R$ 5,00</p>
+        <button class="view-details-btn w-full mt-3 py-2 rounded-full text-white text-sm font-medium"
+          style="background:#800000;">Ver detalhes</button>
+      </div>
+    </div>
+
+  </div>
+</section>
+     </section>
+    </div>
+   </main><!-- Footer -->
+   <footer class="bg-white border-t border-gray-200 py-6 px-4">
+    <div class="text-center">
+     <p id="footer-text" class="text-gray-500 text-sm mb-4">Delícias da Casa © 2026 — Todos os direitos reservados</p>
+     <div class="flex justify-center space-x-4"><a href="#" id="footer-whatsapp" class="flex items-center justify-center w-10 h-10 rounded-full bg-green-500 text-white hover:bg-green-600 transition-colors" target="_blank" rel="noopener noreferrer">
+       <svg class="w-5 h-5" fill="currentColor" viewbox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z" />
+       </svg></a> <a href="#" id="footer-instagram" class="flex items-center justify-center w-10 h-10 rounded-full text-white hover:opacity-90 transition-opacity" style="background: linear-gradient(45deg, #f09433 0%,#e6683c 25%,#dc2743 50%,#cc2366 75%,#bc1888 100%);" target="_blank" rel="noopener noreferrer">
+       <svg class="w-5 h-5" fill="currentColor" viewbox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z" />
+       </svg></a>
+     </div>
+    </div>
+  </footer>
+
+<!-- Modal de Produto -->
+<div id="product-modal" class="fixed inset-0 z-50 hidden">
+  <div class="modal-overlay absolute inset-0 bg-black bg-opacity-50" id="modal-overlay"></div>
+
+  <div class="modal-content absolute inset-x-4 top-1/2 -translate-y-1/2 bg-white rounded-2xl max-h-[85%] overflow-hidden flex flex-col md:max-w-2xl md:mx-auto">
+
+    <!-- MODAL HEADER -->
+    <div class="flex items-center px-2 py-2 border-b">
+
+  <!-- SETA ESQUERDA -->
+  <button id="modal-prev" class="p-2 -ml-1 rounded-full hover:bg-gray-100 transition">
+    <svg class="w-6 h-6 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+    </svg>
+  </button>
+
+  <!-- BOLINHAS -->
+  <div id="modal-dots" class="flex gap-1 ml-2 mr-2"></div>
+
+  <!-- SETA DIREITA -->
+  <button id="modal-next" class="p-2 rounded-full hover:bg-gray-100 transition">
+    <svg class="w-6 h-6 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+    </svg>
+  </button>
+
+  <!-- EMPURRA O X PRA DIREITA -->
+  <div class="flex-1"></div>
+
+  <!-- X -->
+  <button id="modal-close" class="p-2 rounded-full hover:bg-gray-100 transition">
+    <svg class="w-6 h-6 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+    </svg>
+  </button>
+
+</div>
+    <!-- Modal Content -->
+     <div class="flex-1 overflow-y-auto">
+      <div class="md:flex"><!-- Product Image -->
+       <div id="modal-image" class="h-64 md:h-auto md:w-1/2 bg-gray-200 overflow-hidden flex items-center justify-center"><!-- Image placeholder -->
+       </div> </div><!-- Product Details -->
+       <div class="p-6 md:w-1/2">
+        <h3 id="modal-name" class="text-xl font-bold text-gray-800 mb-2">Nome do Produto</h3>
+        <p id="modal-desc" class="text-gray-600 text-sm mb-4">Descrição do produto</p>
+        <div class="mt-3">
+  <div id="size-wrapper" class="mt-3 hidden">
+  <p class="text-sm font-medium mb-1">Escolha o tamanho:</p>
+
+  <div class="flex gap-2">
+    <button id="size-medium"
+      class="size-btn px-4 py-2 rounded-full border text-sm font-medium">
+      Média
+    </button>
+
+    <button id="size-large"
+      class="size-btn px-4 py-2 rounded-full border text-sm font-medium">
+      Grande
+    </button>
+  </div>
+</div>
+        <p id="modal-price" class="text-2xl font-bold mb-6" style="color: #800000;">R$ 0,00</p>
+        <!-- GELADINHO SABORES -->
+<div id="flavor-wrapper" class="hidden mt-4">
+  <h3 class="font-semibold text-gray-800 mb-2">Escolha o sabor</h3>
+  <div id="flavor-list" class="grid grid-cols-2 gap-2"></div>
+</div>
+        <!-- Adicionais -->
+        <div class="mb-6">
+         <h4 class="font-semibold text-gray-700 mb-3"></h4>
+         <div id="modal-extras" class="space-y-3"><!-- Extras will be generated dynamically -->
+         </div>
+        </div><!-- Quantity -->
+        <div class="flex items-center justify-between mb-6"><span class="font-semibold text-gray-700">Quantidade</span>
+         <div class="flex items-center space-x-3"><button id="qty-minus" class="qty-btn w-10 h-10 rounded-full border-2 flex items-center justify-center font-bold text-lg" style="border-color: #800000; color: #800000;">-</button> <span id="qty-value" class="text-xl font-bold w-8 text-center">1</span> <button id="qty-plus" class="qty-btn w-10 h-10 rounded-full text-white flex items-center justify-center font-bold text-lg" style="background: #800000;">+</button>
+         </div>
+        </div><!-- Total -->
+        <div class="flex items-center justify-between mb-6 p-4 bg-gray-50 rounded-xl"><span class="font-semibold text-gray-700">Total</span> <span id="modal-total" class="text-2xl font-bold" style="color: #800000;">R$ 0,00</span>
+        </div>
+       </div>
+      </div>
+     </div><!-- Modal Footer -->
+     <div id="observation-wrapper" class="mt-4 hidden">
+  <label class="block text-sm font-medium text-gray-700 mb-1">
+    Observações do pedido
+  </label>
+  <textarea
+    id="modal-observation"
+    rows="2"
+    placeholder="Ex: sem ervilha, sem cebola..."
+    class="w-full p-3 rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-gray-400 text-sm resize-none"
+  ></textarea>
+</div>
+     <div class="p-4 border-t space-y-3"><button id="add-to-cart-btn" class="w-full py-3 rounded-full text-white font-semibold transition-colors hover:opacity-90" style="background: #800000;"> Adicionar à sacola </button> <button id="whatsapp-btn" class="w-full py-3 rounded-full bg-green-500 text-white font-semibold transition-colors hover:bg-green-600 flex items-center justify-center">
+       <svg class="w-5 h-5 mr-2" fill="currentColor" viewbox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z" />
+       </svg> Finalizar no WhatsApp </button>
+     </div>
+    </div>
+   </div><!-- Cart Modal -->
+   <div id="cart-modal" class="fixed inset-0 z-50 hidden">
+    <div class="modal-overlay absolute inset-0 bg-black bg-opacity-50" id="cart-overlay"></div>
+    <div class="modal-content absolute inset-x-4 top-1/2 -translate-y-1/2 bg-white rounded-2xl max-h-[90%] overflow-hidden flex flex-col md:max-w-2xl md:mx-auto">
+     <div class="flex items-center justify-between p-4 border-b">
+      <h3 class="text-xl font-bold" style="color: #000000;"> Sua Sacola</h3><button id="cart-close" class="p-2 rounded-full hover:bg-gray-100">
+       <svg class="w-6 h-6 text-gray-600" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+       </svg></button>
+     </div>
+     <div id="cart-items" class="flex-1 overflow-y-auto p-4"><!-- Cart items will be generated dynamically -->
+     </div>
+     <div class="p-4 border-t"><!-- Cupom Section -->
+      <div class="mb-4"><label for="coupon-input" class="block text-sm font-medium text-gray-700 mb-2">Cupom de Desconto</label>
+       <div class="flex gap-2"><input id="coupon-input" type="text" placeholder="Digite seu cupom" class="flex-1 px-4 py-2 border-2 border-gray-200 rounded-full outline-none focus:border-red-900 transition-colors text-sm"> <button id="apply-coupon-btn" class="px-6 py-2 rounded-full text-white font-semibold text-sm transition-colors hover:opacity-90" style="background: #800000;"> Aplicar </button>
+       </div>
+       <div id="coupon-message" class="mt-2 text-sm hidden"></div>
+      </div><!-- Totals -->
+      <div class="space-y-2 mb-4">
+       <div class="flex justify-between text-gray-600"><span>Subtotal</span> <span id="cart-subtotal">R$ 0,00</span>
+       </div>
+       <div id="discount-line" class="flex justify-between text-green-600 font-medium hidden"><span>Desconto (<span id="discount-label"></span>)</span> <span id="cart-discount">- R$ 0,00</span>
+       </div>
+       <div class="flex justify-between pt-2 border-t"><span class="font-semibold text-gray-700">Total</span> <span id="cart-total" class="text-xl font-bold" style="color: #800000;">R$ 0,00</span>
+       </div>
+      </div><button id="cart-whatsapp-btn" class="w-full py-3 rounded-full bg-green-500 text-white font-semibold transition-colors hover:bg-green-600 flex items-center justify-center">
+       <svg class="w-5 h-5 mr-2" fill="currentColor" viewbox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z" />
+       </svg> Finalizar Pedido </button>
+     </div>
+    </div>
+   </div><!-- Toast Notification -->
+   <div id="toast" class="fixed bottom-24 left-1/2 -translate-x-1/2 bg-gray-800 text-white px-6 py-3 rounded-full shadow-lg transform translate-y-20 opacity-0 transition-all duration-300 z-50"><span id="toast-message">Item adicionado à sacola!</span>
+   </div>
+  </div>
+  <script>
+    // Default configuration
+    const defaultConfig = {
+      store_name: 'Delícias da Casa',
+      welcome_title: 'Bem-vindo ao nosso cardápio! 🎉',
+      welcome_text: 'Navegue pelas categorias usando o menu lateral ou clique nos círculos acima para ver nossos produtos mais pedidos. Adicione itens à sacola e finalize seu pedido pelo WhatsApp. Bom apetite!',
+      whatsapp_number: '5519996546806',
+      instagram_handle: 'delicias.da.casa25',
+      primary_color: '#800000',
+      background_color: '#f9fafb',
+      card_color: '#ffffff',
+      text_color: '#1f2937',
+      accent_color: '#dc2626',
+      font_family: 'Poppins',
+      font_size: 16,
+    };
+    
+    let config = { ...defaultConfig };
+    
+    // Cart data
+    let cart = [];
+    let currentProduct = null;
+    let currentCategory = null;
+    let currentProductIndex = 0;
+    let categoryProducts = [];
+    let productQuantity = 1;
+    let selectedExtras = {};
+    let currentExtrasList = {};
+    let appliedCoupon = null;
+    let selectedSize = "medium"; // padrão
+    
+  const coupons = {
+  'FOMEZERO': {
+    type: 'combo_price',
+    requiredCategory: 'pizzas',
+    requiredQty: 2,
+    comboTotal: 95.00,
+    description: '2 Pizzas + Coca-Cola 2L por R$ 95,00'
+  },
+
+  'COMBOESFIHA': {
+    type: 'combo_price',
+    requiredCategory: 'esfihas',
+    requiredQty: 6,
+    comboTotal: 28.00,
+    description: '6 Esfihas por R$ 28,00'
+  },
+
+  'BEMVINDO10': {
+    type: 'percent',
+    value: 10,
+    description: '10% de desconto'
+  },
+
+  'DESCONTO20': {
+    type: 'fixed',
+    value: 20.00,
+    description: 'R$ 20,00 de desconto'
+  },
+
+  'FRETEGRATIS': {
+    type: 'percent',
+    value: 5,
+    description: '5% de desconto'
+  },
+};
+   // Extras data (APENAS PIZZAS)
+// ===== EXTRAS DAS PIZZAS =====
+const extras = {
+  pizzas: {
+    // ingredientes padrão (começam em 1)
+    base: {
+      azeitona: { name: 'Azeitona', price: 3.00 }
+    },
+
+    sabores: {
+      calabresa: {
+        base: {
+          cebola: { name: 'Cebola', price: 2.00 }
+        },
+        extras: [
+          { name: 'Calabresa extra', price: 7.00 },
+          { name: 'Queijo extra', price: 5.00 }
+        ]
+      },
+
+      portuguesa: {
+        base: {
+          cebola: { name: 'Cebola', price: 2.00 }
+        },
+        extras: [
+          { name: 'Ovo extra', price: 2.00 },
+          { name: 'Milho', price: 2.00 },
+          { name: 'Ervilha', price: 2.00 }
+        ]
+      },
+
+      lombinho: {
+        base: {
+          cebola: { name: 'Cebola', price: 2.00 }
+        },
+        extras: [
+          { name: 'Lombinho extra', price: 8.00 },
+          { name: 'Bacon', price: 6.00 }
+        ]
+      },
+
+      frango: {
+        extras: [
+          { name: 'Catupiry', price: 6.00 },
+          { name: 'Bacon', price: 6.00 }
+        ]
+      },
+    }
+  }
+};
+const geladinhoFlavors = [
+  'Morango',
+  'Ninho com morango',
+  'Abacaxi com côco',
+  'Abacaxi',
+  'Maracujá',
+  'Milho verde',
+  'Torta de limão',
+  'Chocolate trufado',
+  'Açaí trufado',
+  'Pudim',
+  'Céu Azul',
+  'Prestígio',
+  'Ninho com Nutella',
+];
+    
+    // Floating emojis by category
+    const categoryEmojis = {
+      pizzas: ['🍕', '🧀', '🍅'],
+      esfihas: ['🥟', '🧅', '��'],
+      tortas: ['🥧', '🍳', '🥬'],
+      geladinhos: ['🍦', '🍓', '🍫'],
+      'paes-de-mel': ['🍯', '🍫', '🥛']
+    };
+    
+    // Initialize floating emojis
+    function createFloatingEmojis() {
+      const container = document.getElementById('floating-emojis');
+      container.innerHTML = '';
+      
+      const allEmojis = ['🍕', '🥟', '🥧', '🍦', '🍯'];
+      const positions = [
+        { top: '15%', left: '5%' },
+        { top: '25%', right: '8%' },
+        { top: '45%', left: '3%' },
+        { top: '55%', right: '5%' },
+        { top: '75%', left: '7%' },
+        { top: '85%', right: '10%' }
+      ];
+      
+      positions.forEach((pos, i) => {
+        const emoji = document.createElement('div');
+        emoji.className = `floating-emoji ${i % 2 === 0 ? 'animate-float' : 'animate-float-reverse'}`;
+        emoji.textContent = allEmojis[i % allEmojis.length];
+        emoji.style.top = pos.top;
+        if (pos.left) emoji.style.left = pos.left;
+        if (pos.right) emoji.style.right = pos.right;
+        emoji.style.animationDelay = `${i * 0.5}s`;
+        container.appendChild(emoji);
+      });
+    }
+function getCurrentProductPrice() {
+  if (currentProduct.category === "tortas") {
+    if (selectedSize === "large" && currentProduct.priceLarge) {
+      return currentProduct.priceLarge;
+    }
+    if (selectedSize === "medium" && currentProduct.priceMedium) {
+      return currentProduct.priceMedium;
+    }
+  }
+
+  return currentProduct.price || 0;
+}
+    
+    // Format currency
+    function formatCurrency(value) {
+      return `R$ ${value.toFixed(2).replace('.', ',')}`;
+    }
+    
+    // Show toast notification
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      const toastMessage = document.getElementById('toast-message');
+      toastMessage.textContent = message;
+      toast.classList.remove('translate-y-20', 'opacity-0');
+      toast.classList.add('translate-y-0', 'opacity-100');
+      
+      setTimeout(() => {
+        toast.classList.add('translate-y-20', 'opacity-0');
+        toast.classList.remove('translate-y-0', 'opacity-100');
+      }, 2500);
+    }
+    
+    // Update cart badge
+    function updateCartBadge() {
+      const badge = document.getElementById('cart-badge');
+      const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+      
+      if (totalItems > 0) {
+        badge.textContent = totalItems;
+        badge.classList.remove('hidden');
+        badge.classList.add('bump');
+        setTimeout(() => badge.classList.remove('bump'), 300);
+      } else {
+        badge.classList.add('hidden');
+      }
+    }
+    
+    // Sidebar toggle
+    function toggleSidebar(show) {
+      const sidebar = document.getElementById('sidebar');
+      const overlay = document.getElementById('sidebar-overlay');
+      
+      if (show) {
+        sidebar.classList.remove('closed');
+        overlay.classList.remove('hidden');
+      } else {
+        sidebar.classList.add('closed');
+        overlay.classList.add('hidden');
+      }
+    }
+    
+    // Navigate to category
+    function navigateToCategory(categoryId) {
+      const section = document.getElementById(`cat-${categoryId}`);
+      if (section) {
+        toggleSidebar(false);
+        const headerHeight = 112;
+        const sectionTop = section.offsetTop - headerHeight;
+        document.getElementById('app').scrollTo({
+          top: sectionTop,
+          behavior: 'smooth'
+        });
+      }
+    }
+    
+    // Get products by category
+    function getProductsByCategory(category) {
+  const cards = document.querySelectorAll(`.product-card[data-category="${category}"]`);
+  return Array.from(cards).map(card => ({
+    id: card.dataset.id,
+    name: card.dataset.name,
+    desc: card.dataset.desc,
+    category: card.dataset.category,
+
+    price: card.dataset.price
+      ? parseFloat(card.dataset.price)
+      : null,
+
+    priceMedium: card.dataset.priceMedium
+      ? parseFloat(card.dataset.priceMedium)
+      : null,
+
+    priceLarge: card.dataset.priceLarge
+      ? parseFloat(card.dataset.priceLarge)
+      : null,
+
+    element: card
+  }));
+}
+    
+    // Open product modal
+   function openProductModal(productCard, category = null) {
+  currentProduct = {
+    id: productCard.dataset.id,
+    name: productCard.dataset.name,
+    desc: productCard.dataset.desc,
+    category: productCard.dataset.category,
+    price: parseFloat(productCard.dataset.price),
+    priceMedium: productCard.dataset.priceMedium
+      ? parseFloat(productCard.dataset.priceMedium)
+      : null,
+    priceLarge: productCard.dataset.priceLarge
+      ? parseFloat(productCard.dataset.priceLarge)
+      : null,
+    element: productCard
+  };
+
+  currentCategory = category || currentProduct.category;
+  categoryProducts = getProductsByCategory(currentCategory);
+  currentProductIndex = categoryProducts.findIndex(
+    p => p.id === currentProduct.id
+  );
+
+  selectedSize = null;
+
+  updateModalContent();
+
+  const modal = document.getElementById('product-modal');
+  modal.classList.remove('hidden');
+
+  setTimeout(() => {
+    modal.querySelector('.modal-overlay').classList.add('opacity-100');
+    modal.querySelector('.modal-content').classList.add('scale-100');
+  }, 10);
+}
+   
+  function updateModalContent() {
+  const product = categoryProducts[currentProductIndex];
+
+  productQuantity = 1;
+  selectedExtras = {};
+  currentExtrasList = {};
+
+  document.getElementById('qty-value').textContent = 1;
+
+  if (product.category === "tortas") {
+  selectedSize = "medium"; // 👈 TORTA precisa iniciar com tamanho
+  setActiveSizeButton("medium");
+} else {
+  selectedSize = null;
+  if (typeof hideSizeButtons === "function") {
+    hideSizeButtons();
+  }
+}
+
+  updateModalTotal();
+  
+
+  // 🔁 Atualiza apenas o elemento (não o produto inteiro)
+  currentProduct.element = product.element;
+
+  // 📝 Observação (somente pizzas)
+  const obsWrapper = document.getElementById('observation-wrapper');
+const obsInput = document.getElementById('modal-observation');
+
+if (product.category === 'pizzas') {
+  if (obsWrapper && obsInput) {
+    obsWrapper.classList.remove('hidden');
+    obsInput.value = '';
+  } else {
+    console.warn('⚠ observation-wrapper ou modal-observation não encontrados');
+  }
+} else {
+  if (obsWrapper && obsInput) {
+    obsWrapper.classList.add('hidden');
+    obsInput.value = '';
+  }
+}
+  // 🍦 GELADINHO – escolha de sabor
+const flavorWrapper = document.getElementById('flavor-wrapper');
+const flavorList = document.getElementById('flavor-list');
+
+if (product.category === 'geladinhos') {
+  if (flavorWrapper && flavorList) {
+    flavorWrapper.classList.remove('hidden');
+
+    flavorList.innerHTML = geladinhoFlavors.map(flavor => `
+      <label class="flex items-center gap-2 p-3 bg-gray-50 rounded-xl cursor-pointer">
+        <input
+          type="radio"
+          name="geladinho-flavor"
+          value="${flavor}"
+          class="accent-red-700"
+        >
+        <span>${flavor}</span>
+      </label>
+    `).join('');
+  } else {
+    console.warn('⚠ flavor-wrapper ou flavor-list não encontrados no modal');
+  }
+} else {
+  if (flavorWrapper) {
+    flavorWrapper.classList.add('hidden');
+    flavorList.innerHTML = '';
+  }
+}
+  // 📌 Dados básicos
+  document.getElementById('modal-name').textContent = product.name;
+  document.getElementById('modal-desc').textContent = product.desc;
+
+  // ===== CONTROLE DE TAMANHO (SÓ TORTAS) =====
+  const sizeWrapper = document.getElementById('size-wrapper');
+
+  if (product.category === 'tortas') {
+    sizeWrapper.classList.remove('hidden');
+    document.getElementById('modal-price').textContent =
+      formatCurrency(getCurrentProductPrice());
+  } else {
+    sizeWrapper.classList.add('hidden');
+    document.getElementById('modal-price').textContent =
+      formatCurrency(product.price);
+  }
+     // Update image (data-image > img > svg)
+const imageContainer = document.getElementById('modal-image');
+let imageSrc = null;
+
+// 1️⃣ tenta data-image
+if (product.element && product.element.dataset.image) {
+  imageSrc = product.element.dataset.image;
+}
+
+// 2️⃣ tenta img dentro do card (ESFIHAS)
+if (!imageSrc && product.element) {
+  const imgEl = product.element.querySelector('img');
+  if (imgEl) {
+    imageSrc = imgEl.src;
+  }
+}
+
+// 3️⃣ renderiza imagem
+if (imageSrc) {
+  imageContainer.innerHTML = `
+    <img 
+      src="${imageSrc}" 
+      alt="${product.name}" 
+      class="w-full h-full object-cover rounded-xl"
+      loading="lazy"
+    >
+  `;
+} else {
+  // 4️⃣ fallback SVG antigo
+  const originalCard = document.querySelector(`.product-card[data-id="${product.id}"]`);
+  const svg = originalCard?.querySelector('svg');
+  imageContainer.innerHTML = svg ? svg.outerHTML : '';
+}
+      
+      // Update extras
+// Update extras
+const extrasContainer = document.getElementById('modal-extras');
+extrasContainer.innerHTML = '';
+selectedExtras = {};
+
+if (product.category !== 'pizzas') return;
+
+const flavorKey = product.name
+  .toLowerCase()
+  .replace('pizza ', '')
+  .trim();
+  const flavorData = extras.pizzas.sabores[flavorKey];
+
+let extrasList = [];
+
+// Azeitona sempre começa em 1
+extrasList.push({
+  name: extras.pizzas.base.azeitona.name,
+  price: extras.pizzas.base.azeitona.price,
+  startQty: 1
+});
+
+// ingredientes base do sabor (ex: cebola)
+if (flavorData?.base) {
+  Object.values(flavorData.base).forEach(item => {
+    extrasList.push({
+      name: item.name,
+      price: item.price,
+      startQty: 1
+    });
+  });
+}
+
+// extras opcionais
+if (flavorData?.extras) {
+  flavorData.extras.forEach(item => {
+    extrasList.push({
+      name: item.name,
+      price: item.price,
+      startQty: 0
+    });
+  });
+}
+
+// salva lista atual (IMPORTANTE p/ total e carrinho)
+currentExtrasList = extrasList;
+
+// renderização
+extrasContainer.innerHTML = extrasList.map((extra, index) => {
+  selectedExtras[index] = extra.startQty;
+
+  return `
+    <div class="flex items-center justify-between p-3 bg-gray-50 rounded-xl">
+      <div>
+        <span class="text-sm font-medium text-gray-700">${extra.name}</span>
+        <span class="text-sm text-gray-500 ml-2">+${formatCurrency(extra.price)}</span>
+      </div>
+
+      <div class="flex items-center space-x-2">
+        <button
+          class="extra-minus w-8 h-8 rounded-full border-2 flex items-center justify-center font-bold"
+          style="border-color:#800000;color:#800000"
+          data-index="${index}"
+        >-</button>
+
+        <span class="extra-qty w-6 text-center font-semibold" data-index="${index}">
+          ${extra.startQty}
+        </span>
+
+        <button
+          class="extra-plus w-8 h-8 rounded-full text-white flex items-center justify-center font-bold"
+          style="background:#800000"
+          data-index="${index}"
+        >+</button>
+      </div>
+    </div>
+  `;
+}).join('');
+
+
+      // Update navigation dots
+      const dotsContainer = document.getElementById('modal-dots');
+      dotsContainer.innerHTML = categoryProducts.map((_, index) => `
+        <button class="nav-dot w-2 h-2 rounded-full ${index === currentProductIndex ? 'active' : 'bg-gray-300'}" data-index="${index}"></button>
+      `).join('');
+      
+      updateModalTotal();
+    }
+    
+    // Update modal total
+  function updateModalTotal() {
+  let total = getCurrentProductPrice() * productQuantity;
+
+  Object.entries(selectedExtras).forEach(([index, qty]) => {
+    const extra = currentExtrasList[index];
+    if (!extra) return;
+
+    // só cobra o que passar do padrão
+    const extraQty = qty - extra.startQty;
+
+    if (extraQty > 0) {
+      total += extra.price * extraQty * productQuantity;
+    }
+  });
+
+  document.getElementById('modal-total').textContent =
+    formatCurrency(total);
+}
+    
+    // Close product modal
+    function closeProductModal() {
+      const modal = document.getElementById('product-modal');
+      modal.querySelector('.modal-overlay').classList.remove('opacity-100');
+      modal.querySelector('.modal-content').classList.remove('scale-100');
+      setTimeout(() => modal.classList.add('hidden'), 300);
+    }
+    
+    // Add to cart
+    function addToCart() {
+  const itemExtras = Object.entries(selectedExtras)
+    .map(([index, qty]) => {
+      const extra = currentExtrasList[index];
+      if (!extra) return null;
+
+      const extraQty = qty - extra.startQty;
+      if (extraQty <= 0) return null;
+
+      return {
+        name: extra.name,
+        price: extra.price,
+        quantity: extraQty
+      };
+    })
+    .filter(Boolean);
+     
+    // 🍦 SABOR DO GELADINHO
+  let selectedFlavor = null;
+
+  if (currentProduct.category === 'geladinhos') {
+    const checkedFlavor = document.querySelector(
+      'input[name="geladinho-flavor"]:checked'
+    );
+
+    if (!checkedFlavor) {
+      alert('Escolha um sabor do geladinho');
+      return;
+    }
+
+    selectedFlavor = checkedFlavor.value;
+  }
+
+  let itemTotal = getCurrentProductPrice();
+
+  itemExtras.forEach(extra => {
+    itemTotal += extra.price * extra.quantity;
+  });
+
+  const observation =
+  document.getElementById('modal-observation')?.value.trim() || '';
+
+  const cartItem = {
+    id: currentProduct.id + '-' + Date.now(),
+    productId: currentProduct.id,
+    name: currentProduct.name,
+    price: getCurrentProductPrice(),
+    size: selectedSize,
+    quantity: productQuantity,
+    category: currentProduct.category,
+    extras: itemExtras,
+    observation: observation,
+    flavor: selectedFlavor, 
+    total: itemTotal * productQuantity
+  };
+
+  cart.push(cartItem);
+  updateCartBadge();
+  closeProductModal();
+  showToast('Item adicionado à sacola');
+}   
+    // Open cart modal
+function openCartModal() {
+  const modal = document.getElementById('cart-modal');
+  const itemsContainer = document.getElementById('cart-items');
+  
+  if (cart.length === 0) {
+    itemsContainer.innerHTML = `
+      <div class="text-center py-8">
+        <span class="text-6xl mb-4 block">🛒</span>
+        <p class="text-gray-500">Sua sacola está vazia</p>
+      </div>
+    `;
+  } else {
+    itemsContainer.innerHTML = cart.map((item, index) => `
+      <div class="flex items-start justify-between p-4 bg-gray-50 rounded-xl mb-3">
+        <div class="flex-1">
+          <h4 class="font-semibold text-gray-800">
+            ${item.name}
+          </h4>
+
+          ${item.flavor ? `
+            <p class="text-sm text-gray-500">
+              Sabor: ${item.flavor}
+            </p>
+          ` : ''}
+
+          <p class="text-sm text-gray-500">
+            Qtd: ${item.quantity}
+          </p>
+
+          ${item.extras.length > 0 ? `
+            <p class="text-xs text-gray-400 mt-1">
+              ${item.extras.map(e => `+${e.quantity}x ${e.name}`).join(', ')}
+            </p>
+          ` : ''}
+
+          <p class="font-bold mt-2" style="color: #800000;">
+            ${formatCurrency(item.total)}
+          </p>
+        </div>
+
+        <button
+          class="remove-cart-item p-2 text-red-500 hover:bg-red-50 rounded-full"
+          data-index="${index}"
+        >
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+          </svg>
+        </button>
+      </div>
+    `).join('');
+  }
+  
+  updateCartTotals();
+  modal.classList.remove('hidden');
+}
+    
+   // Calculate cart totals with coupon
+function updateCartTotals() {
+  const subtotal = cart.reduce((sum, item) => sum + item.total, 0);
+  let discount = 0;
+  let total = subtotal;
+
+  if (appliedCoupon && coupons[appliedCoupon]) {
+    const coupon = coupons[appliedCoupon];
+
+    // 🔥 COMBO 2 PIZZAS
+    if (coupon.type === 'combo_price') {
+
+     const pizzas = cart.filter(item => item.category === 'pizzas');
+
+      if (pizzas.length >= coupon.requiredQty) {
+        total = coupon.comboTotal;
+        discount = subtotal - total;
+      } else {
+        total = subtotal;
+        discount = 0;
+      }
+
+    } else if (coupon.type === 'percent') {
+      discount = subtotal * (coupon.value / 100);
+      total = subtotal - discount;
+
+    } else if (coupon.type === 'fixed') {
+      discount = Math.min(coupon.value, subtotal);
+      total = subtotal - discount;
+    }
+  }
+
+  document.getElementById('cart-subtotal').textContent = formatCurrency(subtotal);
+  document.getElementById('cart-total').textContent = formatCurrency(total);
+
+  const discountLine = document.getElementById('discount-line');
+  if (discount > 0) {
+    document.getElementById('cart-discount').textContent = `- ${formatCurrency(discount)}`;
+    document.getElementById('discount-label').textContent = appliedCoupon;
+    discountLine.classList.remove('hidden');
+  } else {
+    discountLine.classList.add('hidden');
+  }
+}
+
+
+    // Apply coupon
+function applyCoupon() {
+  const input = document.getElementById('coupon-input');
+  const message = document.getElementById('coupon-message');
+  const couponCode = input.value.trim().toUpperCase();
+
+  if (!couponCode) {
+    message.textContent = 'Digite um cupom válido';
+    message.className = 'mt-2 text-sm text-red-500';
+    message.classList.remove('hidden');
+    return;
+  }
+
+  if (cart.length === 0) {
+    message.textContent = 'Adicione itens ao carrinho primeiro';
+    message.className = 'mt-2 text-sm text-orange-500';
+    message.classList.remove('hidden');
+    return;
+  }
+
+  const coupon = coupons[couponCode];
+
+  if (!coupon) {
+    message.textContent = '✗ Cupom inválido';
+    message.className = 'mt-2 text-sm text-red-500';
+    message.classList.remove('hidden');
+    appliedCoupon = null;
+    updateCartTotals();
+    return;
+  }
+
+  // 👉 REGRA ESPECIAL PARA COMBO
+  if (coupon.type === 'combo_price') {
+    const pizzas = cart.filter(item => item.category === 'pizzas');
+
+    if (pizzas.length < coupon.requiredQty) {
+      message.textContent = 'Adicione 2 pizzas para usar o cupom COMBO';
+      message.className = 'mt-2 text-sm text-orange-500';
+      message.classList.remove('hidden');
+      return;
+    }
+  }
+
+  // Se passou por todas as validações
+  appliedCoupon = couponCode;
+  message.textContent = `✓ Cupom "${couponCode}" aplicado! ${coupon.description}`;
+  message.className = 'mt-2 text-sm text-green-600 font-medium';
+  message.classList.remove('hidden');
+
+  updateCartTotals();
+  showToast('Cupom aplicado com sucesso! 🎉');
+}
+
+    
+    // Close cart modal
+    function closeCartModal() {
+      document.getElementById('cart-modal').classList.add('hidden');
+    }
+    
+    // Generate WhatsApp message
+function generateWhatsAppMessage() {
+  if (cart.length === 0) return '';
+
+  let message = `🍽️ *Novo Pedido - ${config.store_name}*\n\n`;
+
+  cart.forEach((item, index) => {
+    message += `${index + 1}. *${item.name}* x${item.quantity}\n`;
+
+    // 🍦 SABOR DO GELADINHO
+    if (item.flavor) {
+      message += `   🍦 Sabor: ${item.flavor}\n`;
+    }
+
+    // 📏 TAMANHO (caso exista)
+    if (item.size) {
+      message += `   📏 Tamanho: ${item.size}\n`;
+    }
+
+    // ➕ ADICIONAIS
+    if (item.extras && item.extras.length > 0) {
+      item.extras.forEach(extra => {
+        message += `   ➕ ${extra.name} x${extra.quantity}\n`;
+      });
+    }
+
+    // 📝 OBSERVAÇÃO
+    if (item.observation) {
+      message += `   📝 Obs: ${item.observation}\n`;
+    }
+
+    // 💰 VALOR DO ITEM
+    message += `   💰 ${formatCurrency(item.total)}\n\n`;
+  });
+
+  const subtotal = cart.reduce((sum, item) => sum + item.total, 0);
+  let total = subtotal;
+
+  message += `━━━━━━━━━━━━━━\n`;
+  message += `*Subtotal: ${formatCurrency(subtotal)}*\n`;
+
+  // 🔥 REGRA DO COMBO
+  if (appliedCoupon && coupons[appliedCoupon]?.type === 'combo_price') {
+    const comboPrice = coupons[appliedCoupon].comboTotal;
+
+    message += `*PROMOÇÃO APLICADA*\n`;
+    message += ` Combo 2 Pizzas + Coca-Cola 2L\n`;
+    message += ` *Valor do Combo: ${formatCurrency(comboPrice)}*\n`;
+
+    total = comboPrice;
+  }
+
+  message += `*TOTAL: ${formatCurrency(total)}*`;
+
+  return message;
+}   
+    // Open WhatsApp
+    function openWhatsApp() {
+  const message = generateWhatsAppMessage();
+  if (message) {
+    const url = `https://wa.me/${config.whatsapp_number}?text=${encodeURIComponent(message)}`;
+    window.open(url, '_blank');
+  }
+}
+    
+    // Search functionality
+    function filterProducts(query) {
+      const cards = document.querySelectorAll('.product-card');
+      const sections = document.querySelectorAll('.category-section');
+      
+      query = query.toLowerCase().trim();
+      
+      if (!query) {
+        cards.forEach(card => card.style.display = '');
+        sections.forEach(section => section.style.display = '');
+        return;
+      }
+      
+      cards.forEach(card => {
+        const name = card.dataset.name.toLowerCase();
+        const desc = card.dataset.desc.toLowerCase();
+        const matches = name.includes(query) || desc.includes(query);
+        card.style.display = matches ? '' : 'none';
+      });
+      
+      // Hide empty sections
+      sections.forEach(section => {
+        const visibleCards = section.querySelectorAll('.product-card:not([style*="display: none"])');
+        section.style.display = visibleCards.length > 0 ? '' : 'none';
+      });
+    }
+    
+    // Apply configuration
+    function applyConfig(cfg) {
+      // Update texts
+      document.getElementById('header-logo').textContent = cfg.store_name || defaultConfig.store_name;
+      document.getElementById('welcome-title').textContent = cfg.welcome_title || defaultConfig.welcome_title;
+      document.getElementById('welcome-text').textContent = cfg.welcome_text || defaultConfig.welcome_text;
+      
+      // Update footer
+      document.getElementById('footer-text').textContent = `${cfg.store_name || defaultConfig.store_name} © 2026 — Todos os direitos reservados`;
+      
+      // Update WhatsApp links
+      const whatsappNumber = cfg.whatsapp_number || defaultConfig.whatsapp_number;
+      document.getElementById('footer-whatsapp').href = `https://wa.me/${whatsappNumber}`;
+      document.getElementById('sidebar-whatsapp').href = `https://wa.me/${whatsappNumber}`;
+      
+      // Update Instagram links
+      const instagramHandle = (cfg.instagram_handle || defaultConfig.instagram_handle).replace('@', '');
+      document.getElementById('footer-instagram').href = `https://instagram.com/${instagramHandle}`;
+      document.getElementById('sidebar-instagram').href = `https://instagram.com/${instagramHandle}`;
+      
+      // Apply colors
+      const primaryColor = cfg.primary_color || defaultConfig.primary_color;
+      document.documentElement.style.setProperty('--primary', primaryColor);
+      
+      // Apply font
+      const fontFamily = cfg.font_family || defaultConfig.font_family;
+      document.body.style.fontFamily = `${fontFamily}, sans-serif`;
+      
+      // Apply font size
+      const fontSize = cfg.font_size || defaultConfig.font_size;
+      document.body.style.fontSize = `${fontSize}px`;
+    }
+
+    // Initialize SDK
+    if (window.elementSdk) {
+      window.elementSdk.init({
+        defaultConfig,
+        onConfigChange: async (cfg) => {
+          config = { ...defaultConfig, ...cfg };
+          applyConfig(config);
+        },
+        mapToCapabilities: (cfg) => ({
+          recolorables: [
+            {
+              get: () => cfg.primary_color || defaultConfig.primary_color,
+              set: (value) => {
+                cfg.primary_color = value;
+                window.elementSdk.setConfig({ primary_color: value });
+              }
+            },
+            {
+              get: () => cfg.background_color || defaultConfig.background_color,
+              set: (value) => {
+                cfg.background_color = value;
+                window.elementSdk.setConfig({ background_color: value });
+              }
+            },
+            {
+              get: () => cfg.card_color || defaultConfig.card_color,
+              set: (value) => {
+                cfg.card_color = value;
+                window.elementSdk.setConfig({ card_color: value });
+              }
+            },
+            {
+              get: () => cfg.text_color || defaultConfig.text_color,
+              set: (value) => {
+                cfg.text_color = value;
+                window.elementSdk.setConfig({ text_color: value });
+              }
+            },
+            {
+              get: () => cfg.accent_color || defaultConfig.accent_color,
+              set: (value) => {
+                cfg.accent_color = value;
+                window.elementSdk.setConfig({ accent_color: value });
+              }
+            }
+          ],
+          borderables: [],
+          fontEditable: {
+            get: () => cfg.font_family || defaultConfig.font_family,
+            set: (value) => {
+              cfg.font_family = value;
+              window.elementSdk.setConfig({ font_family: value });
+            }
+          },
+          fontSizeable: {
+            get: () => cfg.font_size || defaultConfig.font_size,
+            set: (value) => {
+              cfg.font_size = value;
+              window.elementSdk.setConfig({ font_size: value });
+            }
+          }
+        }),
+        mapToEditPanelValues: (cfg) => new Map([
+          ['store_name', cfg.store_name || defaultConfig.store_name],
+          ['welcome_title', cfg.welcome_title || defaultConfig.welcome_title],
+          ['welcome_text', cfg.welcome_text || defaultConfig.welcome_text],
+          ['whatsapp_number', cfg.whatsapp_number || defaultConfig.whatsapp_number],
+          ['instagram_handle', cfg.instagram_handle || defaultConfig.instagram_handle]
+        ])
+      });
+    }
+    
+    // Event listeners
+    document.addEventListener('DOMContentLoaded', () => {
+      createFloatingEmojis();
+      applyConfig(config);
+      
+      // Menu toggle
+      document.getElementById('menu-btn').addEventListener('click', () => toggleSidebar(true));
+      document.getElementById('close-sidebar').addEventListener('click', () => toggleSidebar(false));
+      document.getElementById('sidebar-overlay').addEventListener('click', () => toggleSidebar(false));
+      
+      // Category navigation
+      document.querySelectorAll('.category-nav-btn').forEach(btn => {
+        btn.addEventListener('click', () => navigateToCategory(btn.dataset.category));
+      });
+      
+      document.querySelectorAll('.category-circle').forEach(btn => {
+        btn.addEventListener('click', () => navigateToCategory(btn.dataset.category));
+      });
+      
+      // Product cards
+      document.querySelectorAll('.view-details-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const card = btn.closest('.product-card');
+          openProductModal(card);
+        });
+      });
+      
+      document.querySelectorAll('.product-card').forEach(card => {
+        card.addEventListener('click', () => openProductModal(card));
+      });
+      
+      // Modal controls
+      document.getElementById('modal-close').addEventListener('click', closeProductModal);
+      document.getElementById('modal-overlay').addEventListener('click', closeProductModal);
+      
+      document.getElementById('modal-prev').addEventListener('click', () => {
+        if (currentProductIndex > 0) {
+          currentProductIndex--;
+          updateModalContent();
+        }
+      });
+      
+      document.getElementById('modal-next').addEventListener('click', () => {
+        if (currentProductIndex < categoryProducts.length - 1) {
+          currentProductIndex++;
+          updateModalContent();
+        }
+      });
+      
+      document.getElementById('modal-dots').addEventListener('click', (e) => {
+        if (e.target.classList.contains('nav-dot')) {
+          currentProductIndex = parseInt(e.target.dataset.index);
+          updateModalContent();
+        }
+      });
+      
+      // Quantity controls
+      document.getElementById('qty-minus').addEventListener('click', () => {
+        if (productQuantity > 1) {
+          productQuantity--;
+          document.getElementById('qty-value').textContent = productQuantity;
+          updateModalTotal();
+        }
+      });
+      
+      document.getElementById('qty-plus').addEventListener('click', () => {
+        productQuantity++;
+        document.getElementById('qty-value').textContent = productQuantity;
+        updateModalTotal();
+      });
+      
+      // Extras controls
+      document.getElementById('modal-extras').addEventListener('click', (e) => {
+        const btn = e.target.closest('.extra-minus, .extra-plus');
+        if (!btn) return;
+        
+        const index = btn.dataset.index;
+        const currentQty = selectedExtras[index] || 0;
+        
+        if (btn.classList.contains('extra-minus')) {
+          if (!currentExtrasList || !currentExtrasList[index]) return;
+          const minQty = currentExtrasList[index]?.startQty ?? 0;
+        if (currentQty > minQty) {
+          selectedExtras[index] = currentQty - 1;
+        }
+        } else if (btn.classList.contains('extra-plus')) {
+          selectedExtras[index] = currentQty + 1;
+        }
+        
+        const qtySpan = document.querySelector(`.extra-qty[data-index="${index}"]`);
+        if (qtySpan) {
+          qtySpan.textContent = selectedExtras[index] || 0;
+        }
+        
+        updateModalTotal();
+      });
+      
+      // Add to cart
+      document.getElementById('add-to-cart-btn').addEventListener('click', addToCart);
+      document.getElementById('whatsapp-btn').addEventListener('click', () => {
+        addToCart();
+        setTimeout(openWhatsApp, 300);
+      });
+      
+      // Cart
+      document.getElementById('cart-btn').addEventListener('click', openCartModal);
+      document.getElementById('cart-close').addEventListener('click', closeCartModal);
+      document.getElementById('cart-overlay').addEventListener('click', closeCartModal);
+      document.getElementById('cart-whatsapp-btn').addEventListener('click', openWhatsApp);
+      
+      // Coupon
+      document.getElementById('apply-coupon-btn').addEventListener('click', applyCoupon);
+      document.getElementById('coupon-input').addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          applyCoupon();
+        }
+      });
+      
+      // Remove from cart
+      document.getElementById('cart-items').addEventListener('click', (e) => {
+        const btn = e.target.closest('.remove-cart-item');
+        if (btn) {
+          const index = parseInt(btn.dataset.index);
+          cart.splice(index, 1);
+          updateCartBadge();
+          openCartModal(); // Refresh cart modal
+          showToast('Item removido da sacola');
+        }
+      });
+      
+      // Search
+      document.getElementById('search-input').addEventListener('input', (e) => {
+        filterProducts(e.target.value);
+      });
+      
+      // Scroll animations
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('animate-slide-in');
+          }
+        });
+      }, { threshold: 0.1 });
+      
+      document.querySelectorAll('.product-card, .promo-card').forEach(el => {
+        observer.observe(el);
+      });
+    });
+    function setActiveSizeButton(size) {
+  document.querySelectorAll('.size-btn').forEach(btn => {
+    btn.classList.remove('bg-gray-800', 'text-white');
+  });
+
+  const btn = document.getElementById(`size-${size}`);
+  if (btn) btn.classList.add('bg-gray-800', 'text-white');
+}
+
+document.getElementById('size-medium')?.addEventListener('click', () => {
+  selectedSize = "medium";
+  setActiveSizeButton("medium");
+  updateModalTotal();
+});
+
+document.getElementById('size-large')?.addEventListener('click', () => {
+  selectedSize = "large";
+  setActiveSizeButton("large");
+  updateModalTotal();
+});
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9c59899b832e00c4',t:'MTc2OTY5ODE4MC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
